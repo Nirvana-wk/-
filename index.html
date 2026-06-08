@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机械行业材料重量计算器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef1f4;
+      --panel: #ffffff;
+      --panel-2: #f7f9fb;
+      --text: #17212b;
+      --muted: #647282;
+      --line: #d6dde5;
+      --accent: #1f6fb2;
+      --accent-2: #0f5d99;
+      --accent-soft: #e8f2fb;
+      --danger: #b42318;
+      --ok: #13795b;
+      --shadow: 0 18px 45px rgba(20, 35, 50, 0.08);
+      --input: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14181d;
+      --panel: #1e252c;
+      --panel-2: #252d35;
+      --text: #edf2f7;
+      --muted: #a9b5c1;
+      --line: #3a4652;
+      --accent: #5aa7e6;
+      --accent-2: #84c5f4;
+      --accent-soft: rgba(90, 167, 230, 0.14);
+      --danger: #ff8a80;
+      --ok: #72d6aa;
+      --shadow: none;
+      --input: #161c22;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgba(31, 111, 178, 0.08), transparent 34%),
+        var(--bg);
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 30px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #2f3d4c);
+      color: #fff;
+    }
+
+    .brand-mark svg,
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 32px);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .theme-btn {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-2);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(330px, 0.88fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .section-tag {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      background: var(--input);
+      color: var(--text);
+      outline: 0;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    input::placeholder {
+      color: color-mix(in srgb, var(--muted) 75%, transparent);
+    }
+
+    .material-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background: var(--panel-2);
+      font-size: 14px;
+    }
+
+    .material-strip strong {
+      color: var(--accent-2);
+    }
+
+    .dimension-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--danger);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .message.ok {
+      color: var(--ok);
+    }
+
+    .result {
+      display: grid;
+      gap: 14px;
+    }
+
+    .weight-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--panel-2));
+    }
+
+    .weight-label {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .weight-value {
+      margin-top: 8px;
+      color: var(--accent-2);
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1;
+      font-weight: 850;
+      word-break: break-word;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .result-row:last-child {
+      border-bottom: 0;
+    }
+
+    .result-row span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .result-row strong {
+      text-align: right;
+      font-size: 15px;
+      word-break: break-word;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn.secondary {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    .btn:hover {
+      filter: brightness(0.96);
+    }
+
+    .notes {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .note-grid div {
+      padding-left: 12px;
+      border-left: 3px solid var(--line);
+    }
+
+    .note-grid strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 880px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dimension-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100% - 20px, 1220px);
+        padding-top: 10px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 16px;
+      }
+
+      .theme-btn {
+        width: 100%;
+      }
+
+      .form-grid,
+      .dimension-grid,
+      .note-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 15px;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .material-strip,
+      .result-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .result-row strong {
+        text-align: left;
+      }
+
+      .actions-row .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5l-2.4 2.4-3-3z"/></svg>
+        </div>
+        <div>
+          <h1>机械行业材料重量计算器</h1>
+          <div class="subtitle">纯浏览器本地计算，不联网、不上传数据</div>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 7.5A9 9 0 1 1 12 3z"/></svg>
+        <span id="themeText">暗色</span>
+      </button>
+    </header>
+
+    <div class="grid">
+      <section class="panel" aria-label="计算参数">
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">材料选择区</h2>
+            <span class="section-tag">密度单位：g/cm³</span>
+          </div>
+          <div class="field">
+            <label for="materialSelect">材料牌号</label>
+            <select id="materialSelect"></select>
+          </div>
+          <div class="material-strip" id="materialInfo" aria-live="polite"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">单位选择区</h2>
+            <span class="section-tag">机械行业默认 mm</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="lengthUnit">长度/面积/体积输入单位</label>
+              <select id="lengthUnit">
+                <option value="mm">毫米 mm</option>
+                <option value="cm">厘米 cm</option>
+                <option value="m">米 m</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="weightUnit">重量输出单位</label>
+              <select id="weightUnit">
+                <option value="kg">千克 kg</option>
+                <option value="g">克 g</option>
+                <option value="t">吨 t</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">形状选择区</h2>
+            <span class="section-tag">自动切换尺寸输入项</span>
+          </div>
+          <div class="field">
+            <label for="shapeSelect">型材形状</label>
+            <select id="shapeSelect">
+              <option value="block">长方体 / 方块料</option>
+              <option value="plate">矩形板材</option>
+              <option value="volume">已知体积</option>
+              <option value="roundBar">实心圆棒（圆钢 / 铝棒）</option>
+              <option value="pipe">空心管材（钢管 / 铝管）</option>
+              <option value="disc">圆形圆盘 / 圆饼</option>
+              <option value="hexBar">六角钢棒</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">尺寸输入区</h2>
+            <span class="section-tag" id="unitHint">当前：mm / mm² / mm³</span>
+          </div>
+          <div class="dimension-grid" id="dimensionFields"></div>
+          <div class="message" id="message" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <aside class="panel" aria-label="计算结果">
+        <section class="section result">
+          <div class="section-head">
+            <h2 class="section-title">计算结果区</h2>
+            <span class="section-tag">实时自动计算</span>
+          </div>
+          <div class="weight-card">
+            <div class="weight-label">总重量</div>
+            <div class="weight-value" id="weightValue">-- kg</div>
+          </div>
+          <div class="result-list">
+            <div class="result-row">
+              <span>选用材料</span>
+              <strong id="resultMaterial">--</strong>
+            </div>
+            <div class="result-row">
+              <span>密度</span>
+              <strong id="resultDensity">-- g/cm³</strong>
+            </div>
+            <div class="result-row">
+              <span>总体积</span>
+              <strong id="resultVolume">-- cm³</strong>
+            </div>
+            <div class="result-row">
+              <span>输出单位</span>
+              <strong id="resultUnit">千克 kg</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2 class="section-title">功能按钮区</h2>
+          </div>
+          <div class="actions-row">
+            <button class="btn" id="resetBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>
+              一键重置
+            </button>
+            <button class="btn secondary" id="clearInputsBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 16H6L5 6"/></svg>
+              清空尺寸
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="notes section">
+      <div class="section-head">
+        <h2 class="section-title">底部公式备注区</h2>
+        <span class="section-tag">单位换算与形状公式</span>
+      </div>
+      <div class="note-grid">
+        <div><strong>重量：</strong>重量(g) = 体积(cm³) × 密度(g/cm³)；kg = g ÷ 1000；t = kg ÷ 1000。</div>
+        <div><strong>单位：</strong>mm 转 cm 除以 10；m 转 cm 乘以 100；面积、体积按单位平方或立方换算。</div>
+        <div><strong>长方体/方块料：</strong>V = 长度 × 宽度 × 高度。</div>
+        <div><strong>矩形板材：</strong>V = 面积 × 厚度。</div>
+        <div><strong>已知体积：</strong>V = 总体积。</div>
+        <div><strong>实心圆棒：</strong>V = π × (直径 ÷ 2)² × 长度。</div>
+        <div><strong>空心管材：</strong>V = π × (外径² - 内径²) ÷ 4 × 长度。</div>
+        <div><strong>圆形圆盘/圆饼：</strong>V = π × (直径 ÷ 2)² × 厚度。</div>
+        <div><strong>六角钢棒：</strong>V = (√3 ÷ 2) × 对边距离² × 长度。</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const materialGroups = [
+      {
+        label: "1. 碳素结构钢 & 优质碳素钢",
+        items: [
+          ["Q195", 7.85], ["Q215", 7.85], ["Q235A", 7.85], ["Q235B", 7.85], ["Q255", 7.85],
+          ["Q275", 7.85], ["20#钢", 7.85], ["35#钢", 7.85], ["45#钢", 7.85], ["50#钢", 7.85]
+        ]
+      },
+      {
+        label: "2. 低合金高强度结构钢（重点常用）",
+        items: [
+          ["Q355A", 7.85], ["Q355B", 7.85], ["Q355C", 7.85], ["Q355D", 7.85],
+          ["Q420", 7.85], ["Q460", 7.85], ["Q550", 7.85]
+        ]
+      },
+      {
+        label: "3. 不锈钢系列",
+        items: [
+          ["201不锈钢", 7.85], ["304不锈钢", 7.85], ["304L不锈钢", 7.85],
+          ["316不锈钢", 7.93], ["316L不锈钢", 7.93], ["310S不锈钢", 7.98]
+        ]
+      },
+      {
+        label: "4. 铝合金系列（铝材）",
+        items: [
+          ["纯铝1060", 2.70], ["6061铝", 2.70], ["6063铝", 2.70], ["5052铝", 2.70],
+          ["5083铝", 2.70], ["7075铝", 2.70], ["2A12(LY12)铝", 2.70]
+        ]
+      },
+      {
+        label: "5. 铸铁系列",
+        items: [
+          ["灰铸铁HT200", 7.20], ["灰铸铁HT250", 7.20],
+          ["球墨铸铁QT450-10", 7.30], ["球墨铸铁QT500-7", 7.30]
+        ]
+      },
+      {
+        label: "6. 铜及铜合金",
+        items: [
+          ["纯铜(紫铜)", 8.90], ["H62黄铜", 8.50], ["H65黄铜", 8.50], ["H68黄铜", 8.50]
+        ]
+      },
+      {
+        label: "7. 其他常用金属/工程塑料",
+        items: [
+          ["锌", 7.14], ["铅", 11.34], ["尼龙PA6", 1.14], ["硬PVC塑料", 1.38]
+        ]
+      }
+    ];
+
+    const shapes = {
+      block: {
+        fields: [
+          ["length", "长度", "length"], ["width", "宽度", "length"], ["height", "高度", "length"]
+        ],
+        volume(values) {
+          return toCm(values.length) * toCm(values.width) * toCm(values.height);
+        }
+      },
+      plate: {
+        fields: [
+          ["area", "面积", "area"], ["thickness", "厚度", "length"]
+        ],
+        volume(values) {
+          return toCm2(values.area) * toCm(values.thickness);
+        }
+      },
+      volume: {
+        fields: [["volume", "总体积", "volume"]],
+        volume(values) {
+          return toCm3(values.volume);
+        }
+      },
+      roundBar: {
+        fields: [
+          ["diameter", "直径", "length"], ["length", "长度", "length"]
+        ],
+        volume(values) {
+          const radius = toCm(values.diameter) / 2;
+          return Math.PI * radius * radius * toCm(values.length);
+        }
+      },
+      pipe: {
+        fields: [
+          ["outerDiameter", "外径", "length"], ["innerDiameter", "内径", "length"], ["length", "长度", "length"]
+        ],
+        volume(values) {
+          const outer = toCm(values.outerDiameter);
+          const inner = toCm(values.innerDiameter);
+          return Math.PI * (outer * outer - inner * inner) / 4 * toCm(values.length);
+        },
+        validate(values) {
+          if (Number(values.innerDiameter) >= Number(values.outerDiameter)) {
+            return "空心管材的内径必须小于外径。";
+          }
+          return "";
+        }
+      },
+      disc: {
+        fields: [
+          ["diameter", "直径", "length"], ["thickness", "厚度", "length"]
+        ],
+        volume(values) {
+          const radius = toCm(values.diameter) / 2;
+          return Math.PI * radius * radius * toCm(values.thickness);
+        }
+      },
+      hexBar: {
+        fields: [
+          ["acrossFlats", "对边距离", "length"], ["length", "长度", "length"]
+        ],
+        volume(values) {
+          const sideDistance = toCm(values.acrossFlats);
+          return Math.sqrt(3) / 2 * sideDistance * sideDistance * toCm(values.length);
+        }
+      }
+    };
+
+    const materialSelect = document.getElementById("materialSelect");
+    const shapeSelect = document.getElementById("shapeSelect");
+    const lengthUnit = document.getElementById("lengthUnit");
+    const weightUnit = document.getElementById("weightUnit");
+    const dimensionFields = document.getElementById("dimensionFields");
+    const materialInfo = document.getElementById("materialInfo");
+    const unitHint = document.getElementById("unitHint");
+    const message = document.getElementById("message");
+    const weightValue = document.getElementById("weightValue");
+    const resultMaterial = document.getElementById("resultMaterial");
+    const resultDensity = document.getElementById("resultDensity");
+    const resultVolume = document.getElementById("resultVolume");
+    const resultUnit = document.getElementById("resultUnit");
+    const themeBtn = document.getElementById("themeBtn");
+    const themeText = document.getElementById("themeText");
+    const resetBtn = document.getElementById("resetBtn");
+    const clearInputsBtn = document.getElementById("clearInputsBtn");
+
+    function populateMaterials() {
+      materialGroups.forEach((group) => {
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = group.label;
+        group.items.forEach(([name, density]) => {
+          const option = document.createElement("option");
+          option.value = JSON.stringify({ name, density });
+          option.textContent = `${name} (${density.toFixed(2)} g/cm³)`;
+          optgroup.appendChild(option);
+        });
+        materialSelect.appendChild(optgroup);
+      });
+    }
+
+    function selectedMaterial() {
+      return JSON.parse(materialSelect.value);
+    }
+
+    function unitLabel(kind) {
+      const unit = lengthUnit.value;
+      if (kind === "area") return `${unit}²`;
+      if (kind === "volume") return `${unit}³`;
+      return unit;
+    }
+
+    function unitFactorToCm() {
+      if (lengthUnit.value === "mm") return 0.1;
+      if (lengthUnit.value === "m") return 100;
+      return 1;
+    }
+
+    function toCm(value) {
+      return Number(value) * unitFactorToCm();
+    }
+
+    function toCm2(value) {
+      const factor = unitFactorToCm();
+      return Number(value) * factor * factor;
+    }
+
+    function toCm3(value) {
+      const factor = unitFactorToCm();
+      return Number(value) * factor * factor * factor;
+    }
+
+    function formatNumber(value, maxDigits = 4) {
+      if (!Number.isFinite(value)) return "--";
+      if (value === 0) return "0";
+      const absolute = Math.abs(value);
+      if (absolute >= 1000000 || absolute < 0.0001) {
+        return value.toExponential(4);
+      }
+      return new Intl.NumberFormat("zh-CN", {
+        maximumFractionDigits: maxDigits,
+        minimumFractionDigits: 0
+      }).format(value);
+    }
+
+    function outputWeight(grams) {
+      if (weightUnit.value === "g") return grams;
+      if (weightUnit.value === "t") return grams / 1000000;
+      return grams / 1000;
+    }
+
+    function outputUnitText() {
+      if (weightUnit.value === "g") return "克 g";
+      if (weightUnit.value === "t") return "吨 t";
+      return "千克 kg";
+    }
+
+    function renderFields() {
+      const shape = shapes[shapeSelect.value];
+      dimensionFields.innerHTML = "";
+      shape.fields.forEach(([id, label, kind]) => {
+        const field = document.createElement("div");
+        field.className = "field";
+        field.innerHTML = `
+          <label for="${id}">${label} (${unitLabel(kind)})</label>
+          <input id="${id}" name="${id}" type="number" min="0" step="any" inputmode="decimal" placeholder="请输入${label}">
+        `;
+        dimensionFields.appendChild(field);
+      });
+
+      Array.from(dimensionFields.querySelectorAll("input")).forEach((input) => {
+        input.addEventListener("input", calculate);
+      });
+      updateStaticText();
+      calculate();
+    }
+
+    function readValues() {
+      const values = {};
+      const missing = [];
+      const illegal = [];
+
+      Array.from(dimensionFields.querySelectorAll("input")).forEach((input) => {
+        const label = input.previousElementSibling.textContent.replace(/\s*\(.+\)$/, "");
+        const raw = input.value.trim();
+        const value = Number(raw);
+
+        if (raw === "") {
+          missing.push(label);
+        } else if (!Number.isFinite(value) || value < 0) {
+          illegal.push(label);
+        } else {
+          values[input.name] = value;
+        }
+      });
+
+      if (missing.length) return { error: `请填写 ${missing.join("、")}，不能为空。` };
+      if (illegal.length) return { error: `${illegal.join("、")} 必须为非负数字。` };
+      return { values };
+    }
+
+    function updateStaticText() {
+      const material = selectedMaterial();
+      materialInfo.innerHTML = `<span>当前选用材料：<strong>${material.name}</strong></span><span>密度：<strong>${material.density.toFixed(2)} g/cm³</strong></span>`;
+      unitHint.textContent = `当前：${lengthUnit.value} / ${lengthUnit.value}² / ${lengthUnit.value}³`;
+      resultMaterial.textContent = material.name;
+      resultDensity.textContent = `${material.density.toFixed(2)} g/cm³`;
+      resultUnit.textContent = outputUnitText();
+    }
+
+    function setEmptyResult() {
+      weightValue.textContent = `-- ${weightUnit.value}`;
+      resultVolume.textContent = "-- cm³";
+    }
+
+    function calculate() {
+      updateStaticText();
+      const shape = shapes[shapeSelect.value];
+      const data = readValues();
+      if (data.error) {
+        message.className = "message";
+        message.textContent = data.error;
+        setEmptyResult();
+        return;
+      }
+
+      const shapeError = shape.validate ? shape.validate(data.values) : "";
+      if (shapeError) {
+        message.className = "message";
+        message.textContent = shapeError;
+        setEmptyResult();
+        return;
+      }
+
+      const volumeCm3 = shape.volume(data.values);
+      const material = selectedMaterial();
+      const grams = volumeCm3 * material.density;
+      const displayedWeight = outputWeight(grams);
+
+      message.className = "message ok";
+      message.textContent = "输入有效，结果已实时更新。";
+      weightValue.textContent = `${formatNumber(displayedWeight, 6)} ${weightUnit.value}`;
+      resultVolume.textContent = `${formatNumber(volumeCm3, 6)} cm³`;
+    }
+
+    function clearInputs() {
+      Array.from(dimensionFields.querySelectorAll("input")).forEach((input) => {
+        input.value = "";
+      });
+      calculate();
+    }
+
+    materialSelect.addEventListener("change", calculate);
+    lengthUnit.addEventListener("change", renderFields);
+    weightUnit.addEventListener("change", calculate);
+    shapeSelect.addEventListener("change", renderFields);
+
+    clearInputsBtn.addEventListener("click", clearInputs);
+
+    resetBtn.addEventListener("click", () => {
+      materialSelect.selectedIndex = 0;
+      shapeSelect.value = "block";
+      lengthUnit.value = "mm";
+      weightUnit.value = "kg";
+      renderFields();
+    });
+
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.body.dataset.theme === "dark";
+      document.body.dataset.theme = isDark ? "light" : "dark";
+      themeBtn.setAttribute("aria-pressed", String(!isDark));
+      themeText.textContent = isDark ? "暗色" : "亮色";
+    });
+
+    populateMaterials();
+    renderFields();
+  </script>
+</body>
+</html>
